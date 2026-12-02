@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rayan is</title>
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#101114;
+--panel:#1c1e24;
+--text:#f5f5f5;
+--muted:#999;
+--border:#34363e;
+--accent:#7865ff;
+}
+body.light{
+--bg:#f5f6fa;
+--panel:#ffffff;
+--text:#161616;
+--muted:#666;
+--border:#ddd;
+}
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font-family:Arial,sans-serif;
+height:100dvh;
+display:flex;
+flex-direction:column;
+}
+header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:18px;
+border-bottom:1px solid var(--border);
+}
+.logo{
+font-size:24px;
+font-weight:bold;
+color:#9587ff;
+}
+button{
+cursor:pointer;
+border:1px solid var(--border);
+border-radius:12px;
+padding:12px;
+background:var(--panel);
+color:var(--text);
+}
+button:hover{opacity:.8}
+main{
+flex:1;
+overflow-y:auto;
+width:100%;
+max-width:850px;
+margin:auto;
+padding:20px;
+}
+.welcome{
+text-align:center;
+padding:45px 0;
+}
+.symbol{
+font-size:55px;
+color:#9587ff;
+}
+h1{font-size:30px}
+p{line-height:1.8}
+.subtitle{color:var(--muted)}
+.suggestions{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+margin-top:25px;
+}
+.suggestions button{
+padding:20px;
+font-size:15px;
+}
+.message{
+padding:16px;
+margin:15px 0;
+border-radius:18px;
+line-height:1.8;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+}
+.user{
+background:var(--accent);
+color:white;
+margin-right:15%;
+}
+.ai{
+background:var(--panel);
+border:1px solid var(--border);
+margin-left:10%;
+}
+footer{
+width:100%;
+max-width:850px;
+margin:auto;
+padding:15px;
+}
+.input-box{
+display:flex;
+gap:10px;
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:24px;
+padding:10px;
+}
+input{
+flex:1;
+min-width:0;
+background:transparent;
+border:0;
+outline:0;
+color:var(--text);
+font-size:16px;
+padding:10px;
+}
+.send{
+background:var(--accent);
+color:white;
+border:0;
+font-size:20px;
+}
+.note{
+text-align:center;
+font-size:11px;
+color:var(--muted);
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">Rayan is ✦</div>
+<div>
+<button onclick="toggleTheme()">☀</button>
+<button onclick="newChat()">+ محادثة جديدة</button>
+</div>
+</header>
+
+<main id="chat">
+<div class="welcome" id="welcome">
+<div class="symbol">✦</div>
+<h1>كيف أقدر أساعدك اليوم؟</h1>
+<p class="subtitle">مرحباً بك في Rayan is</p>
+<div class="suggestions">
+<button onclick="suggest('ساعدني في الدراسة')">📚 الدراسة</button>
+<button onclick="suggest('ساعدني في البرمجة')">💻 البرمجة</button>
+<button onclick="suggest('ساعدني في الكتابة')">✍️ الكتابة</button>
+<button onclick="suggest('من أنت؟')">✨ تعرف علي</button>
+</div>
+</div>
+</main>
+
+<footer>
+<form class="input-box" onsubmit="send(event)">
+<input id="prompt" placeholder="اسأل Rayan is عن أي شيء..." autocomplete="off">
+<button class="send" type="submit">↑</button>
+</form>
+<p class="note">Rayan is © 2026 | Beta 1.0 | نسخة تجريبية</p>
+</footer>
+
+<script>
+const chat=document.getElementById('chat');
+const input=document.getElementById('prompt');
+const welcome=document.getElementById('welcome');
+
+let history=[];
+try{
+history=JSON.parse(localStorage.getItem('rayanChat')||'[]');
+}catch(e){}
+
+function render(text,type){
+welcome.style.display='none';
+const div=document.createElement('div');
+div.className='message '+type;
+div.textContent=text;
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function add(text,type){
+render(text,type);
+history.push({text,type});
+localStorage.setItem('rayanChat',JSON.stringify(history));
+}
+
+history.forEach(m=>render(m.text,m.type));
+
+function reply(q){
+q=q.toLowerCase();
+if(/مرحبا|هلا|السلام|hello|hi\b/.test(q))
+return 'أهلاً وسهلاً! كيف أقدر أساعدك اليوم؟';
+if(/من أنت|من انت|اسمك|who are you/.test(q))
+return 'أنا Rayan is، مساعدك الرقمي التجريبي. سعيد بالتحدث معك!';
+if(/برمج|كود|code/.test(q))
+return 'لبدء تعلم البرمجة، جرب HTML وCSS وJavaScript. ابدأ بمشروع بسيط ثم طور مهاراتك تدريجياً.';
+if(/دراس|جامع|اختبار/.test(q))
+return 'أنصحك بتقسيم وقت المذاكرة إلى جلسات قصيرة، ومراجعة الدروس وحل الأسئلة التدريبية.';
+if(/كتاب|محتوى/.test(q))
+return 'ابدأ بتحديد موضوعك والجمهور المستهدف، ثم رتب أفكارك واكتب مسودة أولية.';
+return 'شكراً على سؤالك! أنا حالياً نسخة تجريبية بردود محددة، ولم يتم ربطي بنموذج ذكاء اصطناعي بعد.';
+}
+
+function send(e){
+if(e)e.preventDefault();
+const q=input.value.trim();
+if(!q)return;
+add(q,'user');
+input.value='';
+add(reply(q),'ai');
+}
+
+function suggest(q){
+input.value=q;
+send();
+}
+
+function newChat(){
+history=[];
+localStorage.removeItem('rayanChat');
+chat.querySelectorAll('.message').forEach(m=>m.remove());
+welcome.style.display='block';
+}
+
+function toggleTheme(){
+document.body.classList.toggle('light');
+localStorage.setItem('rayanTheme',
+document.body.classList.contains('light')?'light':'dark');
+}
+
+if(localStorage.getItem('rayanTheme')==='light')
+document.body.classList.add('light');
+</script>
+</body>
+</html>
